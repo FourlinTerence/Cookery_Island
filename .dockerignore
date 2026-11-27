@@ -1,0 +1,10 @@
+# Fichiers et dossiers exclus du contexte de build Docker
+.git/
+.gitignore
+.phpunit.cache/
+.env.local
+.env.*.local
+public/assets/
+tests/
+var/
+vendor/
