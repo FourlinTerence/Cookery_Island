@@ -14,7 +14,7 @@
             <a href="#recettes" class="btn btn-accent">Découvrir les recettes</a>
         </div>
     </section>
-
+    
     <div class="main-content">
         {# =====================================================================
            2. SECTION PRÉSENTATION DU CHEF & HISTOIRE DU BLOG
@@ -27,7 +27,7 @@
                 <img src="{{ asset('images/chef reunionnais.jpg') }}" alt="Chef cuisinier réunionnais de Cookery Island" class="chef-image">
                 <span class="chef-badge">Chef & Passion</span>
             </div>
-
+            
             {# Texte de présentation et points forts #}
             <div class="chef-presentation">
                 <h2>Bienvenue chez Cookery Island !</h2>
@@ -53,7 +53,7 @@
                 </div>
             </div>
         </section>
-
+        
         {# =====================================================================
            3. SECTION GRILLE DES RECETTES
            Affiche soit les recettes dynamiques issues de la base de données,
@@ -64,7 +64,7 @@
                 <h2>Nos Recettes du Moment</h2>
                 <p>Découvrez les pépites culinaires préparées avec amour par nos membres</p>
             </div>
-
+            
             {# Cas A : Recettes disponibles en base de données #}
             {% if recipes is not empty %}
                 <div class="recipes-grid">
@@ -94,7 +94,7 @@
                         </article>
                     {% endfor %}
                 </div>
-
+                
                 {# Bouton d'accès au catalogue complet de toutes les recettes #}
                 <div style="text-align: center; margin: 0 auto 3.5rem;">
                     <a href="{{ path('app_recipe_index') }}" class="btn btn-accent btn-lg">
