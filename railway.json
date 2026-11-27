@@ -1,0 +1,8 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "deploy": {
+    "preDeployCommand": [
+      "php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration"
+    ]
+  }
+}

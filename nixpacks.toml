@@ -1,0 +1,13 @@
+# Configuration Nixpacks pour déployer Cookery Island (Symfony 8.1) sur Railway sans Docker.
+# Nixpacks détecte automatiquement PHP 8.4 grâce au fichier composer.json.
+
+[variables]
+# Indique au serveur web (Nginx) de pointer vers le dossier public/ de Symfony
+NIXPACKS_PHP_ROOT_DIR = "public"
+
+[phases.build]
+# Installation des dépendances PHP de production et compilation des assets (AssetMapper)
+cmds = [
+    "composer install --no-dev --optimize-autoloader --no-interaction",
+    "php bin/console asset-map:compile --no-interaction"
+]
