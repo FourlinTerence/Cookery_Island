@@ -4,6 +4,8 @@
 [variables]
 # Indique au serveur web (Nginx) de pointer vers le dossier public/ de Symfony
 NIXPACKS_PHP_ROOT_DIR = "public"
+# Autorise les plugins Composer (indispensable pour que symfony/runtime génère vendor/autoload_runtime.php)
+COMPOSER_ALLOW_SUPERUSER = "1"
 
 [phases.build]
 # Installation des dépendances PHP de production et compilation des assets (AssetMapper)
