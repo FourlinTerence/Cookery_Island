@@ -2,8 +2,10 @@
 # Nixpacks détecte automatiquement PHP 8.4 grâce au fichier composer.json.
 
 [variables]
-# Indique au serveur web (Nginx) de pointer vers le dossier public/ de Symfony
-NIXPACKS_PHP_ROOT_DIR = "public"
+# Indique au serveur web (Nginx) le chemin absolu vers le dossier public/ de Symfony
+NIXPACKS_PHP_ROOT_DIR = "/app/public"
+# Redirige toutes les routes Symfony (ex: /recettes, /login) vers index.php
+NIXPACKS_PHP_FALLBACK_PATH = "/index.php"
 # Autorise les plugins Composer (indispensable pour que symfony/runtime génère vendor/autoload_runtime.php)
 COMPOSER_ALLOW_SUPERUSER = "1"
 
