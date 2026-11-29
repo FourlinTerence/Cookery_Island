@@ -81,6 +81,16 @@ RUN composer install \
 
 RUN php bin/console cache:clear --env=prod --no-debug
 
+# -----------------------------------------------------
+# Installation des assets ImportMap / Stimulus
+# -----------------------------------------------------
+
+RUN php bin/console importmap:install --env=prod
+
+# -----------------------------------------------------
+# Compilation Asset Mapper
+# -----------------------------------------------------
+
 RUN php bin/console asset-map:compile \
     --env=prod \
     --no-interaction
@@ -99,7 +109,7 @@ RUN mkdir -p var/cache var/log && \
 EXPOSE 80
 
 # -----------------------------------------------------
-# Démarrage
+# Démarrage Apache
 # -----------------------------------------------------
 
 CMD ["apache2-foreground"]
