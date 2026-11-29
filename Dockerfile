@@ -1,16 +1,22 @@
+# =====================================================
+# Symfony 8 + PHP 8.4 + Apache + MySQL
+# =====================================================
+
 FROM php:8.4-apache
 
+# -----------------------------------------------------
 # Dépendances système
+# -----------------------------------------------------
+
 RUN apt-get update && apt-get install -y \
     git \
     unzip \
     libzip-dev \
     libicu-dev \
     libonig-dev \
-    libpq-dev \
-    postgresql-client \
+    default-mysql-client \
     && docker-php-ext-install \
-        pdo_pgsql \
+        pdo_mysql \
         zip \
         intl \
         bcmath \
@@ -18,7 +24,10 @@ RUN apt-get update && apt-get install -y \
     && docker-php-ext-enable opcache \
     && rm -rf /var/lib/apt/lists/*
 
+# -----------------------------------------------------
 # Apache
+# -----------------------------------------------------
+
 RUN a2enmod rewrite
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
@@ -28,37 +37,69 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     /etc/apache2/apache2.conf \
     /etc/apache2/conf-available/*.conf
 
+# -----------------------------------------------------
+# Répertoire de travail
+# -----------------------------------------------------
+
 WORKDIR /var/www/html
 
+# -----------------------------------------------------
 # Composer
+# -----------------------------------------------------
+
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Projet
+# -----------------------------------------------------
+# Copie du projet
+# -----------------------------------------------------
+
 COPY . .
 
-# Variables nécessaires au build
+# -----------------------------------------------------
+# Variables temporaires pour le build
+# -----------------------------------------------------
+
 RUN printf "APP_ENV=prod\n\
 APP_DEBUG=0\n\
 APP_SECRET=dummy-build-secret\n\
-DATABASE_URL=postgresql://dummy:dummy@localhost:5432/dummy?serverVersion=16&charset=utf8\n\
+DATABASE_URL=mysql://dummy:dummy@localhost:3306/dummy?serverVersion=10.11.0-MariaDB&charset=utf8mb4\n\
 DEFAULT_URI=https://localhost\n" > .env
 
-# Dépendances PHP
+# -----------------------------------------------------
+# Installation des dépendances
+# -----------------------------------------------------
+
 RUN composer install \
     --no-dev \
     --optimize-autoloader \
-    --no-interaction
+    --no-interaction \
+    --no-scripts
 
-# Cache Symfony
+# -----------------------------------------------------
+# Symfony
+# -----------------------------------------------------
+
 RUN php bin/console cache:clear --env=prod --no-debug
 
-# AssetMapper
-RUN php bin/console asset-map:compile --env=prod --no-interaction
+RUN php bin/console asset-map:compile \
+    --env=prod \
+    --no-interaction
 
+# -----------------------------------------------------
 # Permissions
+# -----------------------------------------------------
+
 RUN mkdir -p var/cache var/log && \
     chown -R www-data:www-data var
 
+# -----------------------------------------------------
+# Port
+# -----------------------------------------------------
+
 EXPOSE 80
+
+# -----------------------------------------------------
+# Démarrage
+# -----------------------------------------------------
 
 CMD ["apache2-foreground"]
