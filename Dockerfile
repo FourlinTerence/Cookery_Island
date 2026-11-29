@@ -1,36 +1,70 @@
 # ---------------------------------------------------------------
-# Dockerfile for Cookery Island (Symfony 8.1) – PHP 8.4 + Apache
+# Symfony 8 + PHP 8.4 + Apache
 # ---------------------------------------------------------------
-FROM php:8.4-apache AS base
-# ---------- Install system dependencies & PHP extensions ----------
+
+FROM php:8.4-apache
+
+# ---------- Packages système ----------
 RUN apt-get update && apt-get install -y \
-    git unzip libzip-dev libicu-dev libonig-dev default-mysql-client \
-    && docker-php-ext-install -j$(nproc) \
-        pdo_mysql zip intl opcache bcmath \
-    && docker-php-ext-enable opcache
-# ---------- Enable Apache rewrite module (required by Symfony) ----------
+    git \
+    unzip \
+    libzip-dev \
+    libicu-dev \
+    libonig-dev \
+    default-mysql-client \
+    && docker-php-ext-install \
+        pdo_mysql \
+        zip \
+        intl \
+        opcache \
+        bcmath \
+    && docker-php-ext-enable opcache \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------- Apache ----------
 RUN a2enmod rewrite
-# ---------- Working directory ----------
+
+# ---------- Répertoire ----------
 WORKDIR /var/www/html
-# ---------- Copy the whole project (including bin/, src/, etc.) ----------
+
+# ---------- Composer ----------
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+# ---------- Copie du projet ----------
 COPY . .
-# ---------- Install Composer (if not already present) ----------
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" \
-    && php composer-setup.php --install-dir=/usr/local/bin --filename=composer \
-    && php -r "unlink('composer-setup.php');"
-# ---------- Install PHP dependencies (no auto‑scripts) ----------
-RUN composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
-# ---------- Create a minimal .env file for Symfony during build ----------
-RUN echo "APP_ENV=prod" > .env && \
-    echo "APP_DEBUG=0" >> .env && \
-    echo "APP_SECRET=9f4c2a8e1b7d3056a2c4f8e910d3b5a7" >> .env && \
-    echo "DATABASE_URL=mysql://dummy:dummy@localhost:3306/dummy?serverVersion=10.4.28-MariaDB&charset=utf8mb4" >> .env
-# ---------- Symfony commands (run after dependencies) ----------
-RUN php bin/console cache:clear --no-debug \
-    && php bin/console asset-map:compile --no-interaction
-# ---------- Ensure proper permissions ----------
-RUN mkdir -p var/cache var/log && chown -R www-data:www-data var
-# ---------- Expose port (Render forwards $PORT → 80) ----------
+
+# ---------- Variables minimales pour le build Symfony ----------
+RUN printf "APP_ENV=prod\n\
+APP_DEBUG=0\n\
+APP_SECRET=dummy-secret\n\
+DATABASE_URL=mysql://dummy:dummy@localhost:3306/dummy?serverVersion=10.11.0-MariaDB&charset=utf8mb4\n\
+DEFAULT_URI=https://localhost\n" > .env
+
+# ---------- Dépendances PHP ----------
+RUN composer install \
+    --no-dev \
+    --optimize-autoloader \
+    --no-interaction \
+    --no-scripts
+
+# ---------- Cache Symfony ----------
+RUN php bin/console cache:clear --env=prod --no-debug
+
+# ---------- Asset Mapper ----------
+RUN php bin/console asset-map:compile --env=prod --no-interaction
+
+# ---------- Permissions ----------
+RUN mkdir -p var/cache var/log \
+    && chown -R www-data:www-data var
+
+# ---------- Apache pointe sur /public ----------
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/sites-available/*.conf \
+    /etc/apache2/apache2.conf \
+    /etc/apache2/conf-available/*.conf
+
 EXPOSE 80
-# ---------- Run Apache in foreground ----------
+
 CMD ["apache2-foreground"]
