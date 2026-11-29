@@ -1,10 +1,9 @@
-# Fichiers et dossiers exclus du contexte de build Docker
+# Exclure les dossiers lourd pour le build Docker
 .git/
 .gitignore
-.phpunit.cache/
-.env.local
-.env.*.local
-public/assets/
-tests/
-var/
 vendor/
+var/
+node_modules/
+public/assets/
+.tests/
+.env*
