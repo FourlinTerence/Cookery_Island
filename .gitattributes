@@ -1,0 +1,3 @@
+# Forcer les fins de ligne LF pour les scripts shell (requis pour les conteneurs Linux / Docker)
+*.sh text eol=lf
+Dockerfile text eol=lf
